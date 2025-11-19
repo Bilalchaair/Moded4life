@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modded4Life - Mobile Games Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #121212;
+            color: #e5e5e5;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #22c55e;
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .game-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(34, 197, 94, 0.15);
+            border-color: rgba(34, 197, 94, 0.5);
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, #22c55e, #16a34a);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(to right, #16a34a, #15803d);
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.4);
+        }
+
+        /* Utility to hide pages */
+        .page-section {
+            display: none;
+        }
+        .page-section.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Navigation Bar -->
+    <nav class="bg-[#1a1a1a] border-b border-gray-800 sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="router('home')">
+                    <span class="text-2xl font-black text-white tracking-tighter"><span class="text-green-500">Speedy</span>4Life</span>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <button onclick="router('home')" class="nav-link text-white hover:text-green-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Home</button>
+                        <button onclick="router('all-games')" class="nav-link text-gray-300 hover:text-green-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">All Games</button>
+                        <button onclick="router('new-releases')" class="nav-link text-gray-300 hover:text-green-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">New Releases</button>
+                        <button onclick="router('categories')" class="nav-link text-gray-300 hover:text-green-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Categories</button>
+                    </div>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="hidden md:block flex-1 max-w-xs ml-4">
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-search text-gray-500"></i>
+                        </div>
+                        <input type="text" id="global-search" onkeyup="handleSearch(this.value)" class="block w-full pl-10 pr-3 py-2 border border-transparent rounded-full leading-5 bg-[#2a2a2a] text-gray-300 placeholder-gray-500 focus:outline-none focus:bg-[#333] focus:border-green-500 sm:text-sm transition-colors" placeholder="Search games...">
+                    </div>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="-mr-2 flex md:hidden">
+                    <button type="button" onclick="toggleMobileMenu()" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="hidden md:hidden bg-[#1a1a1a] border-t border-gray-700" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <button onclick="router('home')" class="block w-full text-left text-white px-3 py-2 rounded-md text-base font-medium hover:bg-gray-800">Home</button>
+                <button onclick="router('all-games')" class="block w-full text-left text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium hover:bg-gray-800">All Games</button>
+                <button onclick="router('new-releases')" class="block w-full text-left text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium hover:bg-gray-800">New Releases</button>
+                <button onclick="router('categories')" class="block w-full text-left text-gray-300 hover:text-white px-3 py-2 rounded-md text-base font-medium hover:bg-gray-800">Categories</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ================= PAGE CONTENT CONTAINERS ================= -->
+
+    <!-- 1. HOME PAGE -->
+    <div id="page-home" class="page-section active fade-in">
+        <!-- Hero Section -->
+        <header class="relative bg-black">
+            <div class="w-full h-64 md:h-96 relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-b from-gray-900 via-black to-[#121212] opacity-95"></div>
+                <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#22c55e 1px, transparent 1px); background-size: 30px 30px;"></div>
+                <div class="relative max-w-7xl mx-auto px-4 h-full flex flex-col justify-center items-center text-center z-10">
+                    <div class="animate-pulse mb-4 text-green-500 font-bold tracking-widest text-sm uppercase">Unlock Your Mobile Potential</div>
+                    <h1 class="text-5xl md:text-7xl lg:text-8xl font-black tracking-tighter uppercase drop-shadow-2xl">
+                        <span class="text-white">GAMER</span> 
+                        <span class="text-green-500">4</span> 
+                        <span class="text-gray-400">LIFE</span>
+                    </h1>
+                    <p class="mt-6 text-gray-400 text-lg md:text-xl max-w-2xl">The #1 destination for mobile ports, mods, and premium APKs.</p>
+                    <button onclick="router('all-games')" class="mt-8 btn-primary text-white font-bold py-3 px-8 rounded-full shadow-lg transform hover:scale-105 transition-transform">
+                        Browse Library
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="flex justify-between items-end mb-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-white">Featured Games</h2>
+                <button onclick="router('all-games')" class="text-green-500 hover:text-green-400 text-sm font-semibold">View All <i class="fas fa-arrow-right ml-1"></i></button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="home-grid">
+                <!-- JS Injected -->
+            </div>
+        </main>
+    </div>
+
+    <!-- 2. ALL GAMES PAGE -->
+    <div id="page-all-games" class="page-section fade-in">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <h1 class="text-4xl font-bold text-white mb-2">All Games Library</h1>
+            <p class="text-gray-400 mb-8">Browse our complete collection of modified and ported games.</p>
+            
+            <!-- Filters -->
+            <div class="flex flex-wrap gap-4 mb-8">
+                <button class="bg-green-600 text-white px-4 py-2 rounded-full text-sm font-medium">All</button>
+                <button class="bg-[#2a2a2a] hover:bg-[#333] text-gray-300 px-4 py-2 rounded-full text-sm font-medium transition-colors">Action</button>
+                <button class="bg-[#2a2a2a] hover:bg-[#333] text-gray-300 px-4 py-2 rounded-full text-sm font-medium transition-colors">Adventure</button>
+                <button class="bg-[#2a2a2a] hover:bg-[#333] text-gray-300 px-4 py-2 rounded-full text-sm font-medium transition-colors">Simulation</button>
+                <button class="bg-[#2a2a2a] hover:bg-[#333] text-gray-300 px-4 py-2 rounded-full text-sm font-medium transition-colors">RPG</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="all-games-grid">
+                <!-- JS Injected -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. NEW RELEASES PAGE -->
+    <div id="page-new-releases" class="page-section fade-in">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="flex items-center space-x-3 mb-2">
+                <i class="fas fa-fire text-orange-500 text-3xl"></i>
+                <h1 class="text-4xl font-bold text-white">New Releases</h1>
+            </div>
+            <p class="text-gray-400 mb-10">The freshest drops added this week.</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8" id="new-releases-grid">
+                <!-- JS Injected (Special Wide Layout) -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. CATEGORIES PAGE -->
+    <div id="page-categories" class="page-section fade-in">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <h1 class="text-4xl font-bold text-white mb-8">Browse by Category</h1>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Category Cards -->
+                <div onclick="router('all-games')" class="group relative h-40 rounded-xl overflow-hidden cursor-pointer border border-gray-800 hover:border-green-500 transition-all">
+                    <div class="absolute inset-0 bg-gradient-to-br from-red-900 to-black opacity-80 group-hover:scale-110 transition-transform duration-500"></div>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <i class="fas fa-crosshairs text-4xl text-red-500 mb-2 group-hover:text-white transition-colors"></i>
+                        <span class="text-xl font-bold text-white">Action</span>
+                    </div>
+                </div>
+                <div onclick="router('all-games')" class="group relative h-40 rounded-xl overflow-hidden cursor-pointer border border-gray-800 hover:border-green-500 transition-all">
+                    <div class="absolute inset-0 bg-gradient-to-br from-blue-900 to-black opacity-80 group-hover:scale-110 transition-transform duration-500"></div>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <i class="fas fa-car text-4xl text-blue-500 mb-2 group-hover:text-white transition-colors"></i>
+                        <span class="text-xl font-bold text-white">Racing</span>
+                    </div>
+                </div>
+                <div onclick="router('all-games')" class="group relative h-40 rounded-xl overflow-hidden cursor-pointer border border-gray-800 hover:border-green-500 transition-all">
+                    <div class="absolute inset-0 bg-gradient-to-br from-green-900 to-black opacity-80 group-hover:scale-110 transition-transform duration-500"></div>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <i class="fas fa-tree text-4xl text-green-500 mb-2 group-hover:text-white transition-colors"></i>
+                        <span class="text-xl font-bold text-white">Survival</span>
+                    </div>
+                </div>
+                <div onclick="router('all-games')" class="group relative h-40 rounded-xl overflow-hidden cursor-pointer border border-gray-800 hover:border-green-500 transition-all">
+                    <div class="absolute inset-0 bg-gradient-to-br from-purple-900 to-black opacity-80 group-hover:scale-110 transition-transform duration-500"></div>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <i class="fas fa-chess-knight text-4xl text-purple-500 mb-2 group-hover:text-white transition-colors"></i>
+                        <span class="text-xl font-bold text-white">RPG</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. GAME DETAILS PAGE (Dynamic) -->
+    <div id="page-details" class="page-section fade-in">
+        <!-- Content populated by JS -->
+        <div id="details-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Placeholder structure -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-[#0a0a0a] border-t border-gray-800 py-12 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="col-span-1 md:col-span-2">
+                <span class="text-2xl font-bold text-white"><span class="text-green-500">Speedy</span>4Life</span>
+                <p class="text-gray-500 text-sm mt-4 max-w-xs">Your trusted source for mobile game mods, APKs, and ports. Safe, fast, and always updated.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-4 uppercase text-sm tracking-wider">Links</h4>
+                <ul class="space-y-2 text-sm text-gray-500">
+                    <li><a href="#" onclick="router('home')" class="hover:text-green-500">Home</a></li>
+                    <li><a href="#" onclick="router('all-games')" class="hover:text-green-500">All Games</a></li>
+                    <li><a href="#" class="hover:text-green-500">Request Game</a></li>
+                    <li><a href="#" class="hover:text-green-500">DMCA</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-4 uppercase text-sm tracking-wider">Social</h4>
+                <div class="flex space-x-4">
+                    <a href="#" class="w-10 h-10 rounded-full bg-[#1a1a1a] flex items-center justify-center text-gray-400 hover:bg-green-600 hover:text-white transition-all"><i class="fab fa-discord"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-[#1a1a1a] flex items-center justify-center text-gray-400 hover:bg-blue-500 hover:text-white transition-all"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-[#1a1a1a] flex items-center justify-center text-gray-400 hover:bg-pink-600 hover:text-white transition-all"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 mt-8 pt-8 border-t border-gray-900 text-center text-gray-600 text-xs">
+            &copy; 2024 Modded4Life. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- DATA & LOGIC -->
+    <script>
+        // Extended Data Model
+        const gamesData = [
+            {
+                id: 1,
+                title: "Fortnite Mobile",
+                version: "v0.32.00",
+                stars: 4.5,
+                category: "Action",
+                isImage: true,
+                imageUrl: "fortnite.jpg",
+                color: "from-blue-600 to-purple-600",
+                size: "8.2 GB",
+                os: "Android 10+",
+                ram: "6 GB",
+                dev: "Epic Games",
+                desc: "Experience the Battle Royale phenomenon on mobile. Build, fight, and survive to be the last one standing. Optimized graphics for high-end mobile devices.",
+                downloadLink: "#",
+                isNew: true
+            },
+            {
+                id: 2,
+                title: "GTA V Mobile",
+                version: "v1.3.0 (Fan Port)",
+                stars: 4.5,
+                category: "Open World",
+                isImage: true,
+                imageUrl: "gta5.jpg",
+                size: "4.5 GB",
+                os: "Android 11+",
+                ram: "8 GB",
+                dev: "Rockstar / Modder",
+                desc: "Los Santos: a sprawling sun-soaked metropolis full of self-help gurus, starlets and fading celebrities. Play the fan-optimized mobile port with controller support.",
+                downloadLink: "#",
+                isNew: true
+            },
+            {
+                id: 3,
+                title: "GTA 4 Mobile",
+                version: "v1.03",
+                stars: 4.2,
+                category: "Open World",
+                isImage: true,
+                imageUrl: "gta4.jpg",
+                size: "3.8 GB",
+                os: "Android 10+",
+                ram: "4 GB",
+                dev: "Rockstar / Modder",
+                desc: "Niko Bellic's story of the American Dream. Updated physics engine for mobile touchscreens.",
+                downloadLink: "#",
+                isNew: false
+            },
+            {
+                id: 4,
+                title: "Roblox Mod Menu",
+                version: "v1.0.5",
+                stars: 4.0,
+                category: "Simulation",
+                isImage: true,
+                imageUrl: "roblox.jpg",
+                size: "150 MB",
+                os: "Android 6.0+",
+                ram: "3 GB",
+                dev: "Roblox Corp",
+                desc: "Ultimate mod menu: Fly hack, Wall hack, God mode, and unlimited Robux visualizer. Use at your own risk!",
+                downloadLink: "#",
+                isNew: false
+            },
+            {
+                id: 5,
+                title: "Spider-Man 2",
+                version: "v1.6.4",
+                stars: 5.0,
+                category: "Action",
+                isImage: true,
+                imageUrl: "spiderman2.jpg",
+                size: "2.1 GB",
+                os: "Android 9+",
+                ram: "4 GB",
+                dev: "Insomniac / Port",
+                desc: "Swing through New York City as Peter Parker and Miles Morales. This mobile adaptation brings fluid web-swinging mechanics to your phone.",
+                downloadLink: "#",
+                isNew: true
+            },
+            {
+                id: 6,
+                title: "Red Dead Redemption 2",
+                version: "v2.1.0 Cloud",
+                stars: 4.9,
+                category: "Adventure",
+                isImage: true,
+                imageUrl: "reddead.jpg",
+                size: "150 MB (Client)",
+                os: "Android 8+",
+                ram: "4 GB",
+                dev: "Rockstar",
+                desc: "Play RDR2 via Cloud Streaming optimized for mobile interfaces. Requires stable internet connection.",
+                downloadLink: "#",
+                isNew: true
+            },
+            {
+                id: 7,
+                title: "The Last of Us",
+                version: "v1.1.2",
+                stars: 4.8,
+                category: "Survival",
+                isImage: true,
+                imageUrl: "thelast.jpg",
+                size: "5.6 GB",
+                os: "Android 12+",
+                ram: "8 GB",
+                dev: "Naughty Dog / Port",
+                desc: "Joel and Ellie's journey across a post-apocalyptic America. High fidelity textures enabled.",
+                downloadLink: "#",
+                isNew: false
+            },
+            {
+                id: 8,
+                title: "Euro Truck Sim 2",
+                version: "v1.4.0",
+                stars: 4.2,
+                category: "Simulation",
+                isImage: true,
+                imageUrl: "euro.jpg",
+                size: "1.2 GB",
+                os: "Android 7+",
+                ram: "3 GB",
+                dev: "SCS Software",
+                desc: "Travel across Europe as king of the road. Manage your logistics company and drive faithfully recreated trucks.",
+                downloadLink: "#",
+                isNew: false
+            },
+            {
+                id: 9,
+                title: "Minecraft PE",
+                version: "v1.20.1",
+                stars: 4.9,
+                category: "Survival",
+                isImage: true,
+                imageUrl: "mine.jpg",
+                size: "900 MB",
+                os: "Android 5+",
+                ram: "2 GB",
+                dev: "Mojang",
+                desc: "Explore infinite worlds and build everything from the simplest homes to the grandest castles. Full APK unlocked.",
+                downloadLink: "#",
+                isNew: false
+            }
+        ];
+
+        // --- RENDER HELPERS ---
+
+        function generateStars(rating) {
+            let starsHtml = '';
+            const fullStars = Math.floor(rating);
+            const hasHalf = rating % 1 !== 0;
+            for (let i = 0; i < fullStars; i++) starsHtml += '<i class="fas fa-star text-yellow-400 text-xs"></i>';
+            if (hasHalf) starsHtml += '<i class="fas fa-star-half-alt text-yellow-400 text-xs"></i>';
+            const empty = 5 - Math.ceil(rating);
+            for(let i=0; i<empty; i++) starsHtml += '<i class="far fa-star text-gray-600 text-xs"></i>';
+            return starsHtml;
+        }
+
+        function createGameCard(game) {
+            // Card Logic
+            let imageContent;
+            if (game.isImage) {
+                 imageContent = `<img src="${game.imageUrl}" alt="${game.title}" class="w-full h-48 object-cover opacity-80 group-hover:opacity-100 transition-opacity">`;
+            } else {
+                imageContent = `
+                <div class="w-full h-48 bg-gradient-to-br ${game.color} flex items-center justify-center">
+                     <span class="text-8xl font-black text-white drop-shadow-lg">${game.imageText}</span>
+                </div>`;
+            }
+
+            return `
+            <div onclick="openGameDetails(${game.id})" class="game-card bg-[#1e1e1e] rounded-lg overflow-hidden shadow-lg group cursor-pointer border border-gray-800 relative">
+                ${game.isNew ? '<div class="absolute top-2 right-2 bg-green-600 text-white text-xs font-bold px-2 py-1 rounded shadow-md z-10">NEW</div>' : ''}
+                ${imageContent}
+                <div class="p-5">
+                    <h3 class="text-white font-bold text-lg tracking-wide group-hover:text-green-400 transition-colors truncate">${game.title}</h3>
+                    <div class="mt-2 flex justify-between items-center text-gray-400 text-xs">
+                        <span class="bg-[#2a2a2a] px-2 py-1 rounded border border-gray-700">${game.version}</span>
+                        <div class="flex space-x-0.5 bg-[#2a2a2a] px-2 py-1 rounded border border-gray-700">
+                            ${generateStars(game.stars)}
+                        </div>
+                    </div>
+                    <div class="mt-3 text-xs text-gray-500 flex justify-between">
+                        <span>${game.category}</span>
+                        <span>${game.size}</span>
+                    </div>
+                </div>
+            </div>
+            `;
+        }
+
+        function createWideCard(game) {
+             return `
+            <div onclick="openGameDetails(${game.id})" class="bg-[#1e1e1e] rounded-xl overflow-hidden flex flex-row border border-gray-800 hover:border-green-500 transition-all cursor-pointer group h-48">
+                <div class="w-1/3 relative">
+                    ${game.isImage ? `<img src="${game.imageUrl}" class="w-full h-full object-cover">` : `<div class="w-full h-full bg-gradient-to-br ${game.color} flex items-center justify-center"><span class="text-4xl font-bold text-white">${game.imageText}</span></div>`}
+                </div>
+                <div class="w-2/3 p-6 flex flex-col justify-center">
+                    <div class="flex justify-between items-start mb-2">
+                         <h3 class="text-xl font-bold text-white group-hover:text-green-400">${game.title}</h3>
+                         <span class="bg-green-900 text-green-300 text-xs px-2 py-1 rounded">New</span>
+                    </div>
+                    <p class="text-gray-400 text-sm line-clamp-2 mb-4">${game.desc}</p>
+                    <div class="flex items-center space-x-4 text-sm text-gray-500">
+                        <span><i class="fas fa-download mr-1"></i> ${game.size}</span>
+                        <span><i class="fab fa-android mr-1"></i> ${game.os}</span>
+                    </div>
+                </div>
+            </div>
+            `;
+        }
+
+        // --- INIT VIEW POPULATION ---
+
+        // 1. Home Grid (First 6)
+        const homeGrid = document.getElementById('home-grid');
+        gamesData.slice(0, 6).forEach(game => {
+            homeGrid.innerHTML += createGameCard(game);
+        });
+
+        // 2. All Games Grid (All)
+        const allGamesGrid = document.getElementById('all-games-grid');
+        gamesData.forEach(game => {
+            allGamesGrid.innerHTML += createGameCard(game);
+        });
+
+        // 3. New Releases Grid (Filtered by isNew)
+        const newReleasesGrid = document.getElementById('new-releases-grid');
+        gamesData.filter(g => g.isNew).forEach(game => {
+            newReleasesGrid.innerHTML += createWideCard(game);
+        });
+
+        // --- NAVIGATION ROUTER ---
+
+        function router(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page-section').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show target page
+            document.getElementById(`page-${pageId}`).classList.add('active');
+            
+            // Toggle mobile menu if open
+            document.getElementById('mobile-menu').classList.add('hidden');
+            
+            // Scroll to top
+            window.scrollTo(0,0);
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // --- DETAILS PAGE LOGIC ---
+
+        function openGameDetails(id) {
+            const game = gamesData.find(g => g.id === id);
+            if(!game) return;
+
+            const container = document.getElementById('details-content');
+            
+            // Fallback image logic
+            const imgDisplay = game.isImage 
+                ? `<img src="${game.imageUrl}" class="w-full h-full object-cover rounded-xl shadow-2xl border border-gray-700">` 
+                : `<div class="w-full h-full bg-gradient-to-br ${game.color} rounded-xl flex items-center justify-center shadow-2xl"><span class="text-9xl font-black text-white opacity-50">${game.imageText}</span></div>`;
+
+            container.innerHTML = `
+                <button onclick="router('all-games')" class="mb-6 text-gray-400 hover:text-white flex items-center transition-colors">
+                    <i class="fas fa-arrow-left mr-2"></i> Back to Games
+                </button>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
+                    <!-- Left: Image -->
+                    <div class="lg:col-span-1 h-64 lg:h-auto">
+                        ${imgDisplay}
+                    </div>
+
+                    <!-- Right: Info -->
+                    <div class="lg:col-span-2 flex flex-col">
+                        <div class="flex items-start justify-between mb-4">
+                            <div>
+                                <h1 class="text-3xl md:text-5xl font-bold text-white mb-2">${game.title}</h1>
+                                <div class="flex items-center space-x-4 text-sm">
+                                    <span class="bg-green-900 text-green-300 px-3 py-1 rounded-full font-medium">${game.category}</span>
+                                    <span class="text-gray-400">${game.dev}</span>
+                                </div>
+                            </div>
+                            <div class="text-right hidden sm:block">
+                                <div class="flex items-center justify-end text-yellow-400 mb-1 text-lg">
+                                    ${generateStars(game.stars)} <span class="text-white ml-2 font-bold">${game.stars}</span>
+                                </div>
+                                <span class="text-gray-500 text-sm">12k Reviews</span>
+                            </div>
+                        </div>
+
+                        <!-- Stats Grid -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8 bg-[#1e1e1e] p-4 rounded-xl border border-gray-800">
+                            <div class="text-center p-2">
+                                <div class="text-gray-500 text-xs uppercase font-bold mb-1">Version</div>
+                                <div class="text-white font-mono">${game.version}</div>
+                            </div>
+                            <div class="text-center p-2 border-l border-gray-700">
+                                <div class="text-gray-500 text-xs uppercase font-bold mb-1">Size</div>
+                                <div class="text-white font-mono">${game.size}</div>
+                            </div>
+                             <div class="text-center p-2 border-l border-gray-700">
+                                <div class="text-gray-500 text-xs uppercase font-bold mb-1">Android</div>
+                                <div class="text-white font-mono">${game.os}</div>
+                            </div>
+                             <div class="text-center p-2 border-l border-gray-700">
+                                <div class="text-gray-500 text-xs uppercase font-bold mb-1">Downloads</div>
+                                <div class="text-white font-mono">1M+</div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-8">
+                            <h3 class="text-xl font-bold text-white mb-3">About this Game</h3>
+                            <p class="text-gray-300 leading-relaxed">
+                                ${game.desc}
+                            </p>
+                            <p class="text-gray-300 leading-relaxed mt-4">
+                                This version includes optimized shaders for mobile devices, custom touch controls, and performance tweaks to ensure 60FPS on supported devices.
+                            </p>
+                        </div>
+
+                        <!-- Specs Requirements -->
+                        <div class="mb-8">
+                             <h3 class="text-xl font-bold text-white mb-3">System Requirements</h3>
+                             <ul class="space-y-2 text-gray-400 text-sm">
+                                <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3 w-4"></i> <span><strong>OS:</strong> ${game.os} or higher</span></li>
+                                <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3 w-4"></i> <span><strong>RAM:</strong> At least ${game.ram}</span></li>
+                                <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3 w-4"></i> <span><strong>Storage:</strong> ${game.size} free space</span></li>
+                             </ul>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="mt-auto flex flex-col sm:flex-row gap-4">
+                            <button class="btn-primary flex-1 py-4 rounded-xl text-white font-bold text-lg shadow-lg hover:shadow-green-500/30 flex items-center justify-center">
+                                <i class="fas fa-download mr-2"></i> Download APK
+                            </button>
+                            <button class="bg-[#2a2a2a] hover:bg-[#333] text-white px-6 py-4 rounded-xl font-bold transition-colors flex items-center justify-center">
+                                <i class="far fa-bookmark"></i>
+                            </button>
+                            <button class="bg-[#2a2a2a] hover:bg-[#333] text-white px-6 py-4 rounded-xl font-bold transition-colors flex items-center justify-center">
+                                <i class="fas fa-share-alt"></i>
+                            </button>
+                        </div>
+                         <p class="text-center sm:text-left mt-3 text-xs text-gray-500">
+                            *By downloading you agree to our Terms of Service.
+                        </p>
+                    </div>
+                </div>
+            `;
+
+            router('details');
+        }
+
+        // Search Logic
+        function handleSearch(query) {
+            const term = query.toLowerCase();
+            const filtered = gamesData.filter(g => g.title.toLowerCase().includes(term));
+            
+            if(term.length > 0) {
+                router('all-games');
+                const grid = document.getElementById('all-games-grid');
+                grid.innerHTML = '';
+                if(filtered.length === 0) {
+                    grid.innerHTML = '<div class="col-span-full text-center text-gray-500 py-10">No games found.</div>';
+                } else {
+                    filtered.forEach(g => grid.innerHTML += createGameCard(g));
+                }
+            } else {
+                // Reset grid if empty
+                const grid = document.getElementById('all-games-grid');
+                grid.innerHTML = '';
+                gamesData.forEach(g => grid.innerHTML += createGameCard(g));
+            }
+        }
+
+    </script>
+</body>
+</html>
